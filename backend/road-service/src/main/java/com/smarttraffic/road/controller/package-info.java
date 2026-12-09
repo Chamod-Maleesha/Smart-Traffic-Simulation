@@ -7,6 +7,7 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+// Defines the base URL for all road-related API endpoints
 @RequestMapping("/api/roads")
 public class RoadMovementController {
 
@@ -16,6 +17,7 @@ public class RoadMovementController {
         this.service = service;
     }
 
+// Handles POST requests to advance vehicles on the road
     @PostMapping("/advance")
     public AdvanceRoadResponse advance(
             @Valid @RequestBody AdvanceRoadRequest request) {
