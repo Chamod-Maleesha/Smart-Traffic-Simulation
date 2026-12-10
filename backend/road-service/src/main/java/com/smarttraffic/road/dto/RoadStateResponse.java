@@ -1,4 +1,14 @@
 package com.smarttraffic.road.dto;
 
-public class RoadStateResponse {
+import com.smarttraffic.road.model.Direction;
+
+import java.util.Map;
+
+public record RoadStateResponse(
+
+        Map<Direction, Long> queueLengths,
+
+        long totalWaitingVehicles
+
+) {
 }
