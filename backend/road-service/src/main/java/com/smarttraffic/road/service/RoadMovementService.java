@@ -16,6 +16,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 
+// This class handles vehicle movement through the road queues.
 @Service
 public class RoadMovementService {
 
@@ -32,6 +33,7 @@ public class RoadMovementService {
         this.transaction = transaction;
     }
 
+    // Constructor injection to initialize required dependencies.
     public AdvanceRoadResponse advance(AdvanceRoadRequest request) {
         if (request == null || request.greenDirections() == null) {
             throw badRequest("greenDirections is required");
@@ -91,6 +93,7 @@ public class RoadMovementService {
         });
     }
 
+    // Validates the selected green traffic light directions.
     private EnumSet<Direction> validateDirections(List<Direction> directions) {
         EnumSet<Direction> unique = EnumSet.noneOf(Direction.class);
 
@@ -112,6 +115,7 @@ public class RoadMovementService {
         return unique;
     }
 
+     // Creates a BAD REQUEST (400) HTTP error response.
     private ResponseStatusException badRequest(String message) {
         return new ResponseStatusException(HttpStatus.BAD_REQUEST, message);
     }
