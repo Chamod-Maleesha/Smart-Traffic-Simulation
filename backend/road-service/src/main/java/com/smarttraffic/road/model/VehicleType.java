@@ -1,4 +1,16 @@
 package com.smarttraffic.road.model;
 
-public class VehicleType {
+public enum VehicleType {
+
+    CAR,
+    BUS,
+    MOTORCYCLE,
+    AMBULANCE,
+    FIRE_TRUCK;
+
+    public boolean isEmergency() {
+
+        return this == AMBULANCE
+                || this == FIRE_TRUCK;
+    }
 }
