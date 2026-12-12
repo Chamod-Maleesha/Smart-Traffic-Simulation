@@ -65,14 +65,14 @@
             <scope>runtime</scope>
         </dependency>
 
-
+        <!-- Provides PostgreSQL database connectivity -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
 
-
+        <!-- Provides testing support using JUnit and Mockito -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
@@ -85,7 +85,7 @@
     <build>
         <plugins>
 
-            
+            <!-- Enables packaging and running the Spring Boot application -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
