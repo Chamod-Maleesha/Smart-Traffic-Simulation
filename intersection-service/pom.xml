@@ -14,31 +14,26 @@
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
-    <parent>
-        <groupId>com.smarttraffic</groupId>
-        <artifactId>smart-traffic-microservices</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
-    </parent>
 
-
+    <!-- Defines the current microservice module -->
     <artifactId>intersection-service</artifactId>
 
-
+    <!-- Project name and description -->
     <name>Intersection Signal Control Service</name>
     <description>
         Microservice 1: Manages 4-way intersections, signal phases, and adaptive/fixed timing strategies
     </description>
 
-
+    <!-- Defines the dependencies required for this microservice -->
     <dependencies>
 
-
+        <!-- Provides database operations using Spring Data JPA -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-
+        <!-- Provides input validation functionality -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
