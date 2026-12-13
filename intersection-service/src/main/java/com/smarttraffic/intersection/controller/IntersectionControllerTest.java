@@ -51,3 +51,14 @@ class IntersectionControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].code").value("INT-99"));
     }
+
+
+    @Test
+    void rejectsInvalidPayloadWith400() throws Exception {
+        mockMvc.perform(post("/api/v1/intersections")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\": \"\", \"name\": \"\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Validation failed"));
+    }
+}
