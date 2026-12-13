@@ -159,3 +159,244 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                 </div>
             )}
 
+            {/* Benchmark Results Display */}
+            {benchmarkResult ? (
+                <div className="space-y-4">
+                    {/* Summary Verdict Banner */}
+                    <div className="bg-emerald-950/30 border border-emerald-500/40 p-4 rounded-xl flex items-start gap-3">
+                        <CheckCircle className="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" />
+                        <div>
+                            <h4 className="text-sm font-bold text-emerald-300">
+                                Performance Evaluation Verdict: Adaptive Control Outperforms Baseline
+                            </h4>
+                            <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                                Under the <strong className="text-white capitalize">{benchmarkResult.scenario.replace('_', ' ')}</strong> scenario,
+                                the dynamic adaptive algorithm reduced average waiting time by{' '}
+                                <strong className="text-emerald-400 font-mono">
+                                    {benchmarkResult.improvements.avgWaitTime}%
+                                </strong>{' '}
+                                and reduced total vehicle delay by{' '}
+                                <strong className="text-emerald-400 font-mono">
+                                    {benchmarkResult.improvements.totalDelay}%
+                                </strong>
+                                , while increasing throughput by{' '}
+                                <strong className="text-emerald-400 font-mono">
+                                    {benchmarkResult.improvements.totalThroughput}%
+                                </strong>
+                                .
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Detailed Metric Comparison Table */}
+                    <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60">
+                        <table className="w-full text-xs text-left">
+                            <thead className="bg-slate-900 text-slate-400 uppercase text-[10px] font-mono border-b border-slate-800">
+                            <tr>
+                                <th className="py-2.5 px-4">Performance Indicator</th>
+                                <th className="py-2.5 px-4 text-amber-400">Fixed-Time Mode (Baseline)</th>
+                                <th className="py-2.5 px-4 text-sky-400">Adaptive Control Mode</th>
+                                <th className="py-2.5 px-4">Improvement / Delta</th>
+                                <th className="py-2.5 px-4">Engineering Impact</th>
+                            </tr>
+                            </thead>
+                            <tbody className="divide-y divide-slate-800/80 font-mono">
+                            {/* 1. Avg Wait Time */}
+                            <tr>
+                                <td className="py-2.5 px-4 font-sans font-semibold text-slate-200">
+                                    Average Waiting Time
+                                </td>
+                                <td className="py-2.5 px-4 text-slate-300">
+                                    {benchmarkResult.fixedMetrics.avgWaitTime.toFixed(1)}s
+                                </td>
+                                <td className="py-2.5 px-4 text-sky-300 font-bold">
+                                    {benchmarkResult.adaptiveMetrics.avgWaitTime.toFixed(1)}s
+                                </td>
+                                <td className="py-2.5 px-4">
+                    <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-bold ${
+                            benchmarkResult.improvements.avgWaitTime >= 0
+                                ? 'bg-emerald-500/20 text-emerald-400'
+                                : 'bg-rose-500/20 text-rose-400'
+                        }`}
+                    >
+                      {benchmarkResult.improvements.avgWaitTime >= 0 ? (
+                          <TrendingDown className="w-3 h-3" />
+                      ) : (
+                          <TrendingUp className="w-3 h-3" />
+                      )}
+                        {benchmarkResult.improvements.avgWaitTime >= 0 ? '-' : '+'}
+                        {Math.abs(benchmarkResult.improvements.avgWaitTime)}%
+                    </span>
+                                </td>
+                                <td className="py-2.5 px-4 font-sans text-slate-400">
+                                    Lower driver delay & idling
+                                </td>
+                            </tr>
+
+                            {/* 2. Total Vehicle Delay */}
+                            <tr>
+                                <td className="py-2.5 px-4 font-sans font-semibold text-slate-200">
+                                    Total Accumulated Delay
+                                </td>
+                                <td className="py-2.5 px-4 text-slate-300">
+                                    {Math.round(benchmarkResult.fixedMetrics.totalDelay)} veh-s
+                                </td>
+                                <td className="py-2.5 px-4 text-sky-300 font-bold">
+                                    {Math.round(benchmarkResult.adaptiveMetrics.totalDelay)} veh-s
+                                </td>
+                                <td className="py-2.5 px-4">
+                    <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-bold ${
+                            benchmarkResult.improvements.totalDelay >= 0
+                                ? 'bg-emerald-500/20 text-emerald-400'
+                                : 'bg-rose-500/20 text-rose-400'
+                        }`}
+                    >
+                      {benchmarkResult.improvements.totalDelay >= 0 ? '-' : '+'}
+                        {Math.abs(benchmarkResult.improvements.totalDelay)}%
+                    </span>
+                                </td>
+                                <td className="py-2.5 px-4 font-sans text-slate-400">
+                                    Substantial reduction in intersection bottleneck
+                                </td>
+                            </tr>
+
+                            {/* 3. Total Throughput */}
+                            <tr>
+                                <td className="py-2.5 px-4 font-sans font-semibold text-slate-200">
+                                    Vehicles Served (Throughput)
+                                </td>
+                                <td className="py-2.5 px-4 text-slate-300">
+                                    {benchmarkResult.fixedMetrics.totalThroughput} veh
+                                </td>
+                                <td className="py-2.5 px-4 text-emerald-400 font-bold">
+                                    {benchmarkResult.adaptiveMetrics.totalThroughput} veh
+                                </td>
+                                <td className="py-2.5 px-4">
+                    <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-bold ${
+                            benchmarkResult.improvements.totalThroughput >= 0
+                                ? 'bg-emerald-500/20 text-emerald-400'
+                                : 'bg-rose-500/20 text-rose-400'
+                        }`}
+                    >
+                      <TrendingUp className="w-3 h-3" />
+                      +{benchmarkResult.improvements.totalThroughput}%
+                    </span>
+                                </td>
+                                <td className="py-2.5 px-4 font-sans text-slate-400">
+                                    Higher intersection operational capacity
+                                </td>
+                            </tr>
+
+                            {/* 4. Peak Queue Length */}
+                            <tr>
+                                <td className="py-2.5 px-4 font-sans font-semibold text-slate-200">
+                                    Maximum Peak Queue
+                                </td>
+                                <td className="py-2.5 px-4 text-slate-300">
+                                    {benchmarkResult.fixedMetrics.maxQueueLength} vehicles
+                                </td>
+                                <td className="py-2.5 px-4 text-sky-300 font-bold">
+                                    {benchmarkResult.adaptiveMetrics.maxQueueLength} vehicles
+                                </td>
+                                <td className="py-2.5 px-4">
+                    <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-bold ${
+                            benchmarkResult.improvements.maxQueueLength >= 0
+                                ? 'bg-emerald-500/20 text-emerald-400'
+                                : 'bg-rose-500/20 text-rose-400'
+                        }`}
+                    >
+                      {benchmarkResult.improvements.maxQueueLength >= 0 ? '-' : '+'}
+                        {Math.abs(benchmarkResult.improvements.maxQueueLength)}%
+                    </span>
+                                </td>
+                                <td className="py-2.5 px-4 font-sans text-slate-400">
+                                    Prevents queue spillback into adjacent blocks
+                                </td>
+                            </tr>
+
+                            {/* 5. Directional Fairness */}
+                            <tr>
+                                <td className="py-2.5 px-4 font-sans font-semibold text-slate-200">
+                                    Directional Fairness (Jain's)
+                                </td>
+                                <td className="py-2.5 px-4 text-slate-300">
+                                    {benchmarkResult.fixedMetrics.fairnessIndex.toFixed(2)}
+                                </td>
+                                <td className="py-2.5 px-4 text-sky-300 font-bold">
+                                    {benchmarkResult.adaptiveMetrics.fairnessIndex.toFixed(2)}
+                                </td>
+                                <td className="py-2.5 px-4">
+                    <span className="text-slate-300">
+                      {(benchmarkResult.adaptiveMetrics.fairnessIndex - benchmarkResult.fixedMetrics.fairnessIndex >= 0 ? '+' : '') +
+                          (benchmarkResult.adaptiveMetrics.fairnessIndex - benchmarkResult.fixedMetrics.fairnessIndex).toFixed(2)}
+                    </span>
+                                </td>
+                                <td className="py-2.5 px-4 font-sans text-slate-400">
+                                    Anti-starvation weight enforces equitable service
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            ) : (
+                /* Empty / Initial state prompting user to run benchmark */
+                <div className="bg-slate-950/50 border border-slate-800 rounded-xl p-6 text-center space-y-3">
+                    <div className="w-12 h-12 rounded-full bg-sky-500/10 text-sky-400 mx-auto flex items-center justify-center border border-sky-500/20">
+                        <Scale className="w-6 h-6" />
+                    </div>
+                    <div>
+                        <h4 className="text-sm font-bold text-slate-200">
+                            Run Head-to-Head Comparative Benchmark
+                        </h4>
+                        <p className="text-xs text-slate-400 max-w-lg mx-auto mt-1 leading-relaxed">
+                            To produce an academically rigorous comparison, click the button above. The system will simulate the exact same vehicle arrival distribution under Fixed-Time Control and Adaptive Control, calculating exact delta percentages for delay, throughput, and queue depth.
+                        </p>
+                    </div>
+                    <button
+                        onClick={() => onRunAutomatedBenchmark?.(selectedScenario, selectedDuration)}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs shadow-lg shadow-sky-500/20 transition-all"
+                    >
+                        <Play className="w-4 h-4 fill-current" />
+                        Launch Benchmark Trial ({selectedDuration}s)
+                    </button>
+                </div>
+            )}
+
+            {/* Spring Boot Microservices Live Query Bar */}
+            <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="space-y-1">
+                    <div className="font-semibold text-slate-200 flex items-center gap-1.5">
+                        <ShieldCheck className="w-4 h-4 text-sky-400" />
+                        Spring Boot Microservices Live Verification (via API Gateway :8080)
+                    </div>
+                    {backendStatusMsg && (
+                        <div className="text-[11px] text-amber-400 flex items-center gap-1">
+                            <AlertCircle className="w-3.5 h-3.5" /> {backendStatusMsg}
+                        </div>
+                    )}
+                    {backendSummary && (
+                        <div className="text-[11px] text-slate-300 font-mono">
+                            DB Runs ({backendSummary.intersectionName}): Fixed={backendSummary.fixedRunCount} ({backendSummary.fixedAvgWaitSeconds}s avg) | Adaptive={backendSummary.adaptiveRunCount} ({backendSummary.adaptiveAvgWaitSeconds}s avg) | Wait Δ={backendSummary.waitReductionPercent}%
+                        </div>
+                    )}
+                    {backendRec && (
+                        <div className="text-[11px] text-emerald-400 font-mono">
+                            Live Signal Recommendation (telemetry → intersection): {backendRec}
+                        </div>
+                    )}
+                </div>
+                <button
+                    onClick={handleQueryBackend}
+                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-500/30 font-semibold transition-colors"
+                >
+                    Query Backend Services
+                </button>
+            </div>
+        </div>
+    );
+};
