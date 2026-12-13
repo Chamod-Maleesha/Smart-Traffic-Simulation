@@ -1,4 +1,12 @@
 package com.smarttraffic.intersection.dto;
 
-public record PhaseAllocationResponse() {
+import com.smarttraffic.intersection.model.ControlMode;
+import com.smarttraffic.intersection.model.PhaseGroup;
+
+public record PhaseAllocationResponse(
+        String intersectionCode,
+        ControlMode controlMode,
+        PhaseGroup activePhase,
+        int allocatedGreenSeconds
+) {
 }
