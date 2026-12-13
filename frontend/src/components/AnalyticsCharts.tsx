@@ -111,3 +111,55 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
         }
     }, [activeTab, windowed, labels]);
 
+    // Update Wait Time Chart
+    useEffect(() => {
+        if (activeTab !== 'wait_time' || !waitChartRef.current) return;
+
+        if (!waitInstance.current) {
+            waitInstance.current = new Chart(waitChartRef.current, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Average Wait Time (s)',
+                            data: windowed.map((h) => h.avgWaitTime),
+                            borderColor: '#f43f5e',
+                            backgroundColor: 'rgba(244, 63, 94, 0.15)',
+                            borderWidth: 2.5,
+                            tension: 0.3,
+                            fill: true,
+                            pointRadius: 0,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                            ticks: { color: '#94a3b8', maxTicksLimit: 6 },
+                        },
+                        y: {
+                            grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                            ticks: { color: '#94a3b8' },
+                            title: { display: true, text: 'Seconds', color: '#64748b' },
+                            beginAtZero: true,
+                        },
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 },
+                        },
+                    },
+                },
+            });
+        } else {
+            waitInstance.current.data.labels = labels;
+            waitInstance.current.data.datasets[0].data = windowed.map((h) => h.avgWaitTime);
+            waitInstance.current.update('none');
+        }
+    }, [activeTab, windowed, labels]);
+
