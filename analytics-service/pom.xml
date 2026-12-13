@@ -10,7 +10,7 @@
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
-    <artifactId>discovery-service</artifactId>
+    <artifactId>analytics-service</artifactId>
     <name>Eureka Discovery Service</name>
     <description>Service Registry for AI-Assisted Dynamic Traffic Control Microservices</description>
 
