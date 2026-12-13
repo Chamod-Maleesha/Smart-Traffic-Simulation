@@ -52,9 +52,11 @@ class IntersectionControllerTest {
                 .andExpect(jsonPath("$[0].code").value("INT-99"));
     }
 
-
+    // Tests whether the API rejects invalid intersection data with HTTP 400 Bad Request.
     @Test
     void rejectsInvalidPayloadWith400() throws Exception {
+
+        // Sends a POST request with invalid intersection data.
         mockMvc.perform(post("/api/v1/intersections")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\": \"\", \"name\": \"\"}"))
