@@ -187,3 +187,133 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                     </button>
                 </div>
 
+                {/* Speed Multipliers & Duration */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="flex items-center justify-between bg-slate-950/80 p-1.5 rounded-xl border border-slate-800">
+            <span className="text-[11px] text-slate-400 px-1.5 flex items-center gap-1 font-mono">
+              <FastForward className="w-3.5 h-3.5 text-sky-400" />
+              Speed:
+            </span>
+                        <div className="flex items-center gap-0.5">
+                            {[0.5, 1, 2, 5, 10].map((spd) => (
+                                <button
+                                    key={spd}
+                                    onClick={() => onUpdateConfig({ ...config, simulationSpeed: spd })}
+                                    className={`px-1.5 py-0.5 rounded text-[11px] font-mono font-medium transition-colors ${
+                                        config.simulationSpeed === spd
+                                            ? 'bg-sky-500 text-slate-950 font-bold'
+                                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                                    }`}
+                                >
+                                    {spd}x
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="flex items-center justify-between bg-slate-950/80 p-1.5 rounded-xl border border-slate-800">
+            <span className="text-[11px] text-slate-400 px-1.5 flex items-center gap-1 font-mono">
+              <Clock className="w-3.5 h-3.5 text-purple-400" />
+              Duration:
+            </span>
+                        <select
+                            value={config.simulationDuration}
+                            onChange={(e) =>
+                                onUpdateConfig({
+                                    ...config,
+                                    simulationDuration: parseInt(e.target.value, 10),
+                                })
+                            }
+                            className="bg-slate-900 border border-slate-700 text-slate-200 rounded px-2 py-0.5 text-[11px] font-mono"
+                        >
+                            <option value={0}>Continuous</option>
+                            <option value={60}>60s Run</option>
+                            <option value={120}>120s Run</option>
+                            <option value={180}>180s Run</option>
+                            <option value={300}>300s Run</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            {/* 2. Control Mode Selector (Adaptive vs Fixed) */}
+            <div className="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800/80 space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                    <Zap className="w-3.5 h-3.5 text-amber-400" />
+                    Signal Control Mode
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                    <button
+                        onClick={() => onUpdateConfig({ ...config, controlMode: 'adaptive' })}
+                        className={`py-2 px-3 rounded-lg text-xs font-medium border text-left transition-all ${
+                            config.controlMode === 'adaptive'
+                                ? 'bg-sky-500/20 border-sky-500/60 text-sky-200 shadow-sm'
+                                : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
+                        }`}
+                    >
+                        <div className="font-bold text-sky-400">⚡ Adaptive Control</div>
+                        <div className="text-[10px] text-slate-400 mt-0.5 leading-tight">
+                            Dynamic demand scoring & vehicle gap detection
+                        </div>
+                    </button>
+
+                    <button
+                        onClick={() => onUpdateConfig({ ...config, controlMode: 'fixed' })}
+                        className={`py-2 px-3 rounded-lg text-xs font-medium border text-left transition-all ${
+                            config.controlMode === 'fixed'
+                                ? 'bg-amber-500/20 border-amber-500/60 text-amber-200 shadow-sm'
+                                : 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700'
+                        }`}
+                    >
+                        <div className="font-bold text-amber-400">⏱️ Fixed-Time Mode</div>
+                        <div className="text-[10px] text-slate-400 mt-0.5 leading-tight">
+                            Pre-timed cycle (Baseline comparison)
+                        </div>
+                    </button>
+                </div>
+
+                <button
+                    onClick={onManualPhaseSwitch}
+                    className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition-colors"
+                    title="Safely transition signal via Yellow & All-Red clearance (Shortcut: S)"
+                >
+                    <RefreshCw className="w-3.5 h-3.5 text-sky-400" />
+                    Manual Phase Switch (N-S ⇄ E-W)
+                </button>
+            </div>
+
+            {/* 3. All 7 Traffic Scenarios */}
+            <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300 flex items-center justify-between">
+          <span className="flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5 text-emerald-400" />
+            Traffic Scenarios (7 Presets)
+          </span>
+                    <span className="text-[10px] font-mono uppercase text-slate-500">Presets</span>
+                </label>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
+                    {[
+                        { id: 'low', label: '🟢 Low Density' },
+                        { id: 'moderate', label: '🟡 Moderate' },
+                        { id: 'heavy', label: '🔴 Heavy Traffic' },
+                        { id: 'uneven', label: '⚖️ Uneven Flow' },
+                        { id: 'rush_hour', label: '🌊 Rush Hour' },
+                        { id: 'fluctuating', label: '🎲 Fluctuating' },
+                        { id: 'emergency', label: '🚑 Emergency' },
+                    ].map((item) => (
+                        <button
+                            key={item.id}
+                            onClick={() => handleScenarioChange(item.id as TrafficScenario)}
+                            className={`py-1.5 px-2 rounded-lg font-medium text-xs border transition-colors ${
+                                config.scenario === item.id
+                                    ? 'bg-slate-800 border-sky-400 text-sky-300 font-semibold shadow-sm'
+                                    : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                            }`}
+                        >
+                            {item.label}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
