@@ -411,3 +411,213 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 </div>
             </div>
 
+            {/* 6. Sensor Failure Diagnostics & Toggles */}
+            <div className="bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/80 space-y-1.5">
+                <div className="flex items-center justify-between text-xs">
+          <span className="font-semibold text-slate-300 flex items-center gap-1.5">
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
+            Sensor Fault Simulation
+          </span>
+                    <span className="text-[10px] text-slate-500">Click to toggle sensor</span>
+                </div>
+
+                <div className="grid grid-cols-4 gap-1.5">
+                    {(['north', 'south', 'east', 'west'] as Direction[]).map((dir) => {
+                        const isWorking = sensorWorkingStates[dir];
+                        return (
+                            <button
+                                key={dir}
+                                onClick={() => onToggleSensor(dir)}
+                                className={`py-1 px-1.5 rounded text-[11px] font-mono font-semibold uppercase border transition-colors ${
+                                    isWorking
+                                        ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-400 hover:bg-emerald-900/40'
+                                        : 'bg-rose-950/40 border-rose-500/60 text-rose-400 hover:bg-rose-900/40 animate-pulse'
+                                }`}
+                            >
+                                {dir[0].toUpperCase()}: {isWorking ? 'OK' : 'ERR'}
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+
+            {/* 7. Collapsible Advanced Settings */}
+            <div className="border-t border-slate-800/80 pt-2">
+                <button
+                    onClick={() => setShowAdvanced(!showAdvanced)}
+                    className="w-full flex items-center justify-between text-xs text-slate-400 hover:text-slate-200 py-1 transition-colors"
+                >
+          <span className="flex items-center gap-1.5 font-medium">
+            <Settings className="w-3.5 h-3.5 text-slate-400" />
+            Signal Timings & Vehicle Mix (%)
+          </span>
+                    {showAdvanced ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                </button>
+
+                {showAdvanced && (
+                    <div className="mt-3 space-y-3 bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
+                        <div className="grid grid-cols-2 gap-3">
+                            <div>
+                                <label className="text-[11px] text-slate-400">Min Green: {config.minGreenTime}s</label>
+                                <input
+                                    type="range"
+                                    min="5"
+                                    max="20"
+                                    value={config.minGreenTime}
+                                    onChange={(e) =>
+                                        onUpdateConfig({ ...config, minGreenTime: parseInt(e.target.value, 10) })
+                                    }
+                                    className="w-full h-1 bg-slate-800 rounded accent-sky-400"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="text-[11px] text-slate-400">Max Green: {config.maxGreenTime}s</label>
+                                <input
+                                    type="range"
+                                    min="25"
+                                    max="70"
+                                    value={config.maxGreenTime}
+                                    onChange={(e) =>
+                                        onUpdateConfig({ ...config, maxGreenTime: parseInt(e.target.value, 10) })
+                                    }
+                                    className="w-full h-1 bg-slate-800 rounded accent-sky-400"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="text-[11px] text-slate-400">Yellow: {config.yellowTime}s</label>
+                                <input
+                                    type="range"
+                                    min="2"
+                                    max="6"
+                                    step="0.5"
+                                    value={config.yellowTime}
+                                    onChange={(e) =>
+                                        onUpdateConfig({ ...config, yellowTime: parseFloat(e.target.value) })
+                                    }
+                                    className="w-full h-1 bg-slate-800 rounded accent-amber-400"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="text-[11px] text-slate-400">All-Red: {config.allRedTime}s</label>
+                                <input
+                                    type="range"
+                                    min="1"
+                                    max="5"
+                                    step="0.5"
+                                    value={config.allRedTime}
+                                    onChange={(e) =>
+                                        onUpdateConfig({ ...config, allRedTime: parseFloat(e.target.value) })
+                                    }
+                                    className="w-full h-1 bg-slate-800 rounded accent-rose-400"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Fixed Mode Durations */}
+                        <div className="pt-2 border-t border-slate-800">
+              <span className="text-[11px] font-semibold text-slate-300">
+                Fixed-Time Cycle Phase Durations:
+              </span>
+                            <div className="grid grid-cols-2 gap-2 mt-1">
+                                <div>
+                  <span className="text-[10px] text-slate-400">
+                    N-S Green: {config.fixedGreenTime.northSouth}s
+                  </span>
+                                    <input
+                                        type="range"
+                                        min="15"
+                                        max="60"
+                                        value={config.fixedGreenTime.northSouth}
+                                        onChange={(e) =>
+                                            onUpdateConfig({
+                                                ...config,
+                                                fixedGreenTime: {
+                                                    ...config.fixedGreenTime,
+                                                    northSouth: parseInt(e.target.value, 10),
+                                                },
+                                            })
+                                        }
+                                        className="w-full h-1 bg-slate-800 rounded accent-amber-400"
+                                    />
+                                </div>
+                                <div>
+                  <span className="text-[10px] text-slate-400">
+                    E-W Green: {config.fixedGreenTime.eastWest}s
+                  </span>
+                                    <input
+                                        type="range"
+                                        min="15"
+                                        max="60"
+                                        value={config.fixedGreenTime.eastWest}
+                                        onChange={(e) =>
+                                            onUpdateConfig({
+                                                ...config,
+                                                fixedGreenTime: {
+                                                    ...config.fixedGreenTime,
+                                                    eastWest: parseInt(e.target.value, 10),
+                                                },
+                                            })
+                                        }
+                                        className="w-full h-1 bg-slate-800 rounded accent-amber-400"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Editable Vehicle Composition Mix */}
+                        <div className="pt-2 border-t border-slate-800 text-[11px] space-y-2">
+              <span className="font-semibold text-slate-300 block">
+                Vehicle Composition Mix (Auto-balanced to 100%):
+              </span>
+                            <div className="grid grid-cols-2 gap-2 font-mono">
+                                {(
+                                    [
+                                        { key: 'car', label: 'Cars' },
+                                        { key: 'bus', label: 'Buses' },
+                                        { key: 'motorcycle', label: 'Motorcycles' },
+                                        { key: 'van', label: 'Vans' },
+                                    ] as const
+                                ).map(({ key, label }) => (
+                                    <div key={key} className="bg-slate-900 p-1.5 rounded border border-slate-800">
+                                        <div className="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                                            <span>{label}</span>
+                                            <span className="text-slate-200 font-bold">{config.vehicleMix[key]}%</span>
+                                        </div>
+                                        <input
+                                            type="range"
+                                            min="0"
+                                            max="100"
+                                            step="5"
+                                            value={config.vehicleMix[key]}
+                                            onChange={(e) => handleMixChange(key, parseInt(e.target.value, 10))}
+                                            className="w-full h-1 bg-slate-800 rounded accent-sky-400"
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* 8. Keyboard Shortcuts Reference */}
+            <div className="bg-slate-950/60 border border-slate-800/80 rounded-xl p-2.5 text-[10px] text-slate-400 space-y-1.5">
+                <div className="flex items-center gap-1.5 font-semibold text-slate-300 text-[11px]">
+                    <Keyboard className="w-3.5 h-3.5 text-sky-400" />
+                    Keyboard Shortcuts
+                </div>
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1 font-mono">
+                    <div><kbd className="px-1 py-0.5 bg-slate-800 rounded text-slate-200">Space</kbd> Play / Pause</div>
+                    <div><kbd className="px-1 py-0.5 bg-slate-800 rounded text-slate-200">R</kbd> Reset Simulation</div>
+                    <div><kbd className="px-1 py-0.5 bg-slate-800 rounded text-slate-200">M</kbd> Adaptive / Fixed</div>
+                    <div><kbd className="px-1 py-0.5 bg-slate-800 rounded text-slate-200">S</kbd> Switch Phase</div>
+                    <div><kbd className="px-1 py-0.5 bg-slate-800 rounded text-slate-200">A</kbd> Ambulance (N)</div>
+                    <div><kbd className="px-1 py-0.5 bg-slate-800 rounded text-slate-200">P</kbd> Police (E) • <kbd className="px-1 py-0.5 bg-slate-800 rounded text-slate-200">F</kbd> Fire (W)</div>
+                </div>
+            </div>
+        </div>
+    );
+};
