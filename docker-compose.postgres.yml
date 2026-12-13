@@ -1,0 +1,102 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  discovery-service:
+    image: maven:3.9-eclipse-temurin-17
+    working_dir: /app
+    volumes:
+      - .:/app
+      - maven_cache:/root/.m2
+    command: mvn -pl discovery-service spring-boot:run
+    ports:
+      - "8761:8761"
+
+  intersection-service:
+    image: maven:3.9-eclipse-temurin-17
+    working_dir: /app
+    volumes:
+      - .:/app
+      - maven_cache:/root/.m2
+    command: >
+      mvn -pl intersection-service spring-boot:run
+      -Dspring-boot.run.profiles=postgres
+      -Dspring.datasource.url=jdbc:postgresql://postgres:5432/intersection_db
+      -Deureka.client.service-url.defaultZone=http://discovery-service:8761/eureka/
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+
+  telemetry-service:
+    image: maven:3.9-eclipse-temurin-17
+    working_dir: /app
+    volumes:
+      - .:/app
+      - maven_cache:/root/.m2
+    command: >
+      mvn -pl telemetry-service spring-boot:run
+      -Dspring-boot.run.profiles=postgres
+      -Dspring.datasource.url=jdbc:postgresql://postgres:5432/telemetry_db
+      -Deureka.client.service-url.defaultZone=http://discovery-service:8761/eureka/
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+
+  analytics-service:
+    image: maven:3.9-eclipse-temurin-17
+    working_dir: /app
+    volumes:
+      - .:/app
+      - maven_cache:/root/.m2
+    command: >
+      mvn -pl analytics-service spring-boot:run
+      -Dspring-boot.run.profiles=postgres
+      -Dspring.datasource.url=jdbc:postgresql://postgres:5432/analytics_db
+      -Deureka.client.service-url.defaultZone=http://discovery-service:8761/eureka/
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+
+  api-gateway:
+    image: maven:3.9-eclipse-temurin-17
+    working_dir: /app
+    volumes:
+      - .:/app
+      - maven_cache:/root/.m2
+    command: mvn -pl api-gateway spring-boot:run -Deureka.client.service-url.defaultZone=http://discovery-service:8761/eureka/
+    ports:
+      - "8080:8080"
+    depends_on:
+      - discovery-service
+      - intersection-service
+      - telemetry-service
+      - analytics-service
+
+volumes:
+  maven_cache:
+  pg_data:
