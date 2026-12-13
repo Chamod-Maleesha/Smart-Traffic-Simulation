@@ -317,3 +317,97 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 </div>
             </div>
 
+            {/* 4. Directional Arrival Rates & Vehicle Speed */}
+            <div className="space-y-2 bg-slate-950/50 p-2.5 rounded-xl border border-slate-800/80">
+                <label className="text-xs font-semibold text-slate-300 flex items-center justify-between">
+          <span className="flex items-center gap-1.5">
+            <Sliders className="w-3.5 h-3.5 text-sky-400" />
+            Directional Arrival Rates (Veh/Min)
+          </span>
+                    <span className="text-[10px] font-mono text-slate-400">
+            Total: {Object.values(config.arrivalRates).reduce((a, b) => a + b, 0)} vpm
+          </span>
+                </label>
+
+                <div className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                    {(['north', 'south', 'east', 'west'] as Direction[]).map((dir) => (
+                        <div key={dir} className="space-y-0.5">
+                            <div className="flex justify-between text-slate-400 text-[11px]">
+                                <span className="capitalize font-mono">{dir}:</span>
+                                <span className="font-mono text-slate-200 font-bold">
+                  {config.arrivalRates[dir]} vpm
+                </span>
+                            </div>
+                            <input
+                                type="range"
+                                min="5"
+                                max="80"
+                                step="5"
+                                value={config.arrivalRates[dir]}
+                                onChange={(e) => handleArrivalRateChange(dir, parseInt(e.target.value, 10))}
+                                className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-sky-400"
+                            />
+                        </div>
+                    ))}
+                </div>
+
+                {/* Base Vehicle Cruise Speed */}
+                <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-3">
+          <span className="text-[11px] text-slate-400 flex items-center gap-1 font-mono shrink-0">
+            <Gauge className="w-3.5 h-3.5 text-emerald-400" />
+            Vehicle Speed: <strong className="text-slate-200">{config.vehicleSpeedKmh} km/h</strong>
+          </span>
+                    <input
+                        type="range"
+                        min="25"
+                        max="70"
+                        step="5"
+                        value={config.vehicleSpeedKmh}
+                        onChange={(e) =>
+                            onUpdateConfig({ ...config, vehicleSpeedKmh: parseInt(e.target.value, 10) })
+                        }
+                        className="w-32 h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-400"
+                    />
+                </div>
+            </div>
+
+            {/* 5. Emergency Vehicle Dispatch Controls */}
+            <div className="bg-rose-950/20 border border-rose-900/40 p-2.5 rounded-xl space-y-2">
+                <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold text-rose-300 flex items-center gap-1.5">
+            <Siren className="w-3.5 h-3.5 text-rose-400 animate-pulse" />
+            Emergency Preemption Dispatch
+          </span>
+                </div>
+
+                <div className="grid grid-cols-3 gap-1.5 text-xs">
+                    <select
+                        value={selectedEmergencyType}
+                        onChange={(e) => setSelectedEmergencyType(e.target.value as EmergencyType)}
+                        className="bg-slate-900 border border-slate-700 text-slate-200 rounded px-2 py-1 text-xs"
+                    >
+                        <option value="ambulance">🚑 Ambulance</option>
+                        <option value="fire_engine">🚒 Fire Engine</option>
+                        <option value="police">🚓 Police Car</option>
+                    </select>
+
+                    <select
+                        value={selectedEmergencyDir}
+                        onChange={(e) => setSelectedEmergencyDir(e.target.value as Direction)}
+                        className="bg-slate-900 border border-slate-700 text-slate-200 rounded px-2 py-1 text-xs"
+                    >
+                        <option value="north">Approach: North</option>
+                        <option value="south">Approach: South</option>
+                        <option value="east">Approach: East</option>
+                        <option value="west">Approach: West</option>
+                    </select>
+
+                    <button
+                        onClick={() => onSpawnEmergency(selectedEmergencyDir, selectedEmergencyType)}
+                        className="bg-rose-600 hover:bg-rose-500 text-white font-bold rounded px-2 py-1 text-xs shadow-md shadow-rose-900/50 transition-colors"
+                    >
+                        Dispatch Unit
+                    </button>
+                </div>
+            </div>
+
