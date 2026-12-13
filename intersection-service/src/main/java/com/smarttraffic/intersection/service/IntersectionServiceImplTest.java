@@ -40,3 +40,25 @@ class IntersectionServiceImplTest {
         assertEquals(ControlMode.ADAPTIVE, allocation.controlMode());
         assertTrue(allocation.allocatedGreenSeconds() > 25);
     }
+
+    @Test
+    void switchesToFixedStrategyAndTogglesPhase() {
+        intersectionService.createIntersection(
+                new CreateIntersectionRequest("INT-02", "Oak & Pine", ControlMode.FIXED, 8, 45)
+        );
+
+        PhaseAllocationResponse allocation = intersectionService.calculateGreenAllocation(
+                "INT-02",
+                new PhaseAllocationRequest(100.0, 0.0)
+        );
+        assertEquals(25, allocation.allocatedGreenSeconds());
+
+        IntersectionResponse toggled = intersectionService.togglePhase("INT-02");
+        assertEquals(PhaseGroup.EAST_WEST, toggled.activePhase());
+    }
+
+    @Test
+    void throwsNotFoundForMissingIntersection() {
+        assertThrows(ResourceNotFoundException.class, () -> intersectionService.getByCode("UNKNOWN"));
+    }
+}
