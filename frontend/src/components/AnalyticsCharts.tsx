@@ -163,3 +163,104 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
         }
     }, [activeTab, windowed, labels]);
 
+    // Update Density & Throughput Bar Chart
+    useEffect(() => {
+        if (activeTab !== 'density_throughput' || !barChartRef.current) return;
+
+        const dirs: Direction[] = ['north', 'south', 'east', 'west'];
+        const densities = dirs.map((d) => directionStates[d].estimatedDensity);
+        const passed = dirs.map((d) => directionStates[d].totalPassedVehicles);
+
+        if (!barInstance.current) {
+            barInstance.current = new Chart(barChartRef.current, {
+                type: 'bar',
+                data: {
+                    labels: ['North', 'South', 'East', 'West'],
+                    datasets: [
+                        {
+                            label: 'Density (%)',
+                            data: densities,
+                            backgroundColor: 'rgba(56, 189, 248, 0.7)',
+                            borderRadius: 4,
+                        },
+                        {
+                            label: 'Total Served (Throughput)',
+                            data: passed,
+                            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                            borderRadius: 4,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#cbd5e1' },
+                        },
+                        y: {
+                            grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                            ticks: { color: '#94a3b8' },
+                            beginAtZero: true,
+                        },
+                    },
+                    plugins: {
+                        legend: {
+                            labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 },
+                        },
+                    },
+                },
+            });
+        } else {
+            barInstance.current.data.datasets[0].data = densities;
+            barInstance.current.data.datasets[1].data = passed;
+            barInstance.current.update('none');
+        }
+    }, [activeTab, directionStates]);
+
+    // Update Green Allocation Pie Chart
+    useEffect(() => {
+        if (activeTab !== 'green_dist' || !pieChartRef.current) return;
+
+        const dirs: Direction[] = ['north', 'south', 'east', 'west'];
+        const demandScores = dirs.map((d) => Math.max(1, directionStates[d].demandScore));
+
+        if (!pieInstance.current) {
+            pieInstance.current = new Chart(pieChartRef.current, {
+                type: 'doughnut',
+                data: {
+                    labels: ['North Approach', 'South Approach', 'East Approach', 'West Approach'],
+                    datasets: [
+                        {
+                            data: demandScores,
+                            backgroundColor: [
+                                '#38bdf8', // north cyan
+                                '#10b981', // south emerald
+                                '#f59e0b', // east amber
+                                '#a855f7', // west purple
+                            ],
+                            borderColor: '#0f172a',
+                            borderWidth: 2,
+                        },
+                    ],
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 12 },
+                        },
+                    },
+                },
+            });
+        } else {
+            pieInstance.current.data.datasets[0].data = demandScores;
+            pieInstance.current.update('none');
+        }
+    }, [activeTab, directionStates]);
+
