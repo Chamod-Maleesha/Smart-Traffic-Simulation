@@ -16,7 +16,7 @@
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>AI-Assisted Dynamic Traffic Control Microservices</name>
-    <description>PUSL2109 Microservice Architecture for Dynamic 4-Way Traffic Signal Control</description>
+    <description>Microservice Architecture for Dynamic 4-Way Traffic Signal Control</description>
 
     <properties>
         <java.version>17</java.version>
@@ -26,6 +26,8 @@
 
     <modules>
         <module>intersection-service</module>
+        <module>discovery-service</module>
+        <module>api-gateway</module>
     </modules>
 
     <dependencyManagement>
