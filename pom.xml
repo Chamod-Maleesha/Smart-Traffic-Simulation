@@ -25,7 +25,10 @@
     </properties>
 
     <modules>
+        <module>analytics-service</module>
+        <module>intersection-service</module>
         <module>discovery-service</module>
+        <module>api-gateway</module>
     </modules>
 
     <dependencyManagement>
