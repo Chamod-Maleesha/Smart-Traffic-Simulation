@@ -57,9 +57,12 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
             return;
         }
         setBackendSummary(summary);
+        const alloc = rec?.intersectionAllocation;
         setBackendRec(
             rec
-                ? `${rec.controlMode} (${rec.activePhase}) -> ${rec.allocatedGreenSeconds}s green`
+                ? rec.forwardedToIntersection && alloc?.controlMode && alloc?.activePhase && alloc?.allocatedGreenSeconds != null
+                    ? `${alloc.controlMode} (${alloc.activePhase}) -> ${alloc.allocatedGreenSeconds}s green`
+                    : `${rec.recommendedPhase} (N/S ${rec.northSouthDemand}% vs E/W ${rec.eastWestDemand}%)`
                 : null
         );
         setBackendStatusMsg(null);
