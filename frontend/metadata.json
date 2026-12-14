@@ -1,0 +1,6 @@
+{
+  "name": "AI Dynamic Traffic Control System",
+  "description": "Real-time 4-way intersection simulation with adaptive traffic signal timing, vehicle queue detection, emergency priority, and side-by-side performance analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
