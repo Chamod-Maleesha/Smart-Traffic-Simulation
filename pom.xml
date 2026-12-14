@@ -29,6 +29,8 @@
         <module>intersection-service</module>
         <module>discovery-service</module>
         <module>api-gateway</module>
+        <module>telemetry-service</module>
+
     </modules>
 
     <dependencyManagement>
