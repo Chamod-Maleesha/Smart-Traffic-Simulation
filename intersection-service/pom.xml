@@ -1,97 +1,68 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Main Maven project configuration file -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
-
-    <!-- Defines the Maven project model version -->
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- Parent project configuration -->
     <parent>
         <groupId>com.smarttraffic</groupId>
         <artifactId>smart-traffic-microservices</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
-
-    <!-- Defines the current microservice module -->
     <artifactId>intersection-service</artifactId>
-
-    <!-- Project name and description -->
     <name>Intersection Signal Control Service</name>
-    <description>
-        Microservice 1: Manages 4-way intersections, signal phases, and adaptive/fixed timing strategies
-    </description>
+    <description>Microservice 1: Manages 4-way intersections, signal phases, and adaptive/fixed timing strategies</description>
 
-    <!-- Defines the dependencies required for this microservice -->
     <dependencies>
-
-        <!-- Provides database operations using Spring Data JPA -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
-
-        <!-- Provides input validation functionality -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
-
-        <!-- Provides application monitoring and health information -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
-
-        <!-- Enables service registration and discovery using Eureka -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
         </dependency>
-
-        <!-- Provides Swagger UI and OpenAPI documentation for REST APIs -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
             <version>${springdoc.version}</version>
         </dependency>
-
-        <!-- Provides an in-memory H2 database for development and testing -->
         <dependency>
             <groupId>com.h2database</groupId>
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
         </dependency>
-
-        <!-- Provides PostgreSQL database connectivity -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
-
-        <!-- Provides testing support using JUnit and Mockito -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-
     </dependencies>
-
 
     <build>
         <plugins>
-
-            <!-- Enables packaging and running the Spring Boot application -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
-
         </plugins>
     </build>
-
 </project>
