@@ -1,0 +1,117 @@
+{
+  "info": {
+    "name": "AI Dynamic Traffic Control Microservices (PUSL2109)",
+    "description": "End-to-end API tests via Spring Cloud API Gateway (http://localhost:8080)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "gatewayUrl", "value": "http://localhost:8080" },
+    { "key": "code", "value": "INT-01" }
+  ],
+  "item": [
+    {
+      "name": "1. Intersection Service",
+      "item": [
+        {
+          "name": "Create Intersection",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{gatewayUrl}}/api/v1/intersections",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"INT-01\",\n  \"name\": \"Main & 4th Ave\",\n  \"controlMode\": \"ADAPTIVE\",\n  \"minGreenSeconds\": 8,\n  \"maxGreenSeconds\": 45\n}"
+            }
+          }
+        },
+        {
+          "name": "List All Intersections",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/api/v1/intersections" }
+        },
+        {
+          "name": "Switch Control Mode",
+          "request": {
+            "method": "PATCH",
+            "url": "{{gatewayUrl}}/api/v1/intersections/{{code}}/mode?mode=FIXED"
+          }
+        },
+        {
+          "name": "Manual Phase Switch",
+          "request": {
+            "method": "POST",
+            "url": "{{gatewayUrl}}/api/v1/intersections/{{code}}/phase/switch"
+          }
+        },
+        {
+          "name": "Allocate Green Time",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{gatewayUrl}}/api/v1/intersections/{{code}}/allocate-green",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"northSouthDemand\": 75.0,\n  \"eastWestDemand\": 25.0\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Telemetry Service",
+      "item": [
+        {
+          "name": "Ingest Directional Telemetry",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{gatewayUrl}}/api/v1/telemetry",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intersectionCode\": \"INT-01\",\n  \"direction\": \"NORTH\",\n  \"sensorWorking\": true,\n  \"waitingVehicles\": 7,\n  \"queueLengthMeters\": 35.0,\n  \"arrivalRatePerMin\": 40.0,\n  \"averageWaitSeconds\": 14.2\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Telemetry by Intersection",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/api/v1/telemetry/{{code}}" }
+        },
+        {
+          "name": "Recommend Signal (Inter-Service REST Call)",
+          "request": {
+            "method": "POST",
+            "url": "{{gatewayUrl}}/api/v1/telemetry/{{code}}/recommend-signal"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Analytics Service",
+      "item": [
+        {
+          "name": "Archive Simulation Run",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{gatewayUrl}}/api/v1/analytics/runs",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intersectionCode\": \"INT-01\",\n  \"controlMode\": \"ADAPTIVE\",\n  \"scenario\": \"uneven\",\n  \"durationSeconds\": 60,\n  \"totalThroughput\": 64,\n  \"avgWaitTimeSeconds\": 11.2,\n  \"maxWaitTimeSeconds\": 24.5,\n  \"maxQueueLength\": 6,\n  \"fairnessIndex\": 0.91\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Archived Runs",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/api/v1/analytics/runs/{{code}}" }
+        },
+        {
+          "name": "Get Benchmark Summary (Inter-Service REST Call)",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/api/v1/analytics/benchmark/{{code}}" }
+        },
+        {
+          "name": "Export Runs CSV",
+          "request": { "method": "GET", "url": "{{gatewayUrl}}/api/v1/analytics/runs/{{code}}/export" }
+        }
+      ]
+    }
+  ]
+}
