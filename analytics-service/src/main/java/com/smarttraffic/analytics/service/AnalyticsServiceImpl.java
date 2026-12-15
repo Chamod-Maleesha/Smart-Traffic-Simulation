@@ -28,7 +28,7 @@ public class AnalyticsServiceImpl implements AnalyticsService {
     @Override
     public RunRecordResponse recordRun(CreateRunRecordRequest request) {
         SimulationRunRecord entity = new SimulationRunRecord();
-        entity.setIntersectionCode(request.intersectionCode());
+        entity.setIntersectionCode(normalizeCode(request.intersectionCode()));
         entity.setControlMode(request.controlMode().toUpperCase());
         entity.setScenario(request.scenario());
         entity.setDurationSeconds(request.durationSeconds());
@@ -44,7 +44,8 @@ public class AnalyticsServiceImpl implements AnalyticsService {
     @Transactional(readOnly = true)
     public List<RunRecordResponse> getRunsByIntersection(
             String intersectionCode, String controlMode, String scenario) {
-        return repository.findByIntersectionCodeOrderByCreatedAtDesc(intersectionCode)
+        String code = normalizeCode(intersectionCode);
+        return repository.findByIntersectionCodeOrderByCreatedAtDesc(code)
                 .stream()
                 .filter(r -> controlMode == null || controlMode.isBlank()
                         || r.getControlMode().equalsIgnoreCase(controlMode))
@@ -57,10 +58,11 @@ public class AnalyticsServiceImpl implements AnalyticsService {
     @Override
     @Transactional(readOnly = true)
     public BenchmarkSummaryResponse getBenchmarkSummary(String intersectionCode) {
+        String code = normalizeCode(intersectionCode);
         List<SimulationRunRecord> fixedRuns =
-                repository.findByIntersectionCodeAndControlModeOrderByCreatedAtDesc(intersectionCode, "FIXED");
+                repository.findByIntersectionCodeAndControlModeOrderByCreatedAtDesc(code, "FIXED");
         List<SimulationRunRecord> adaptiveRuns =
-                repository.findByIntersectionCodeAndControlModeOrderByCreatedAtDesc(intersectionCode, "ADAPTIVE");
+                repository.findByIntersectionCodeAndControlModeOrderByCreatedAtDesc(code, "ADAPTIVE");
 
         double fixedAvgWait = fixedRuns.stream()
                 .mapToDouble(SimulationRunRecord::getAvgWaitTimeSeconds)
@@ -76,11 +78,11 @@ public class AnalyticsServiceImpl implements AnalyticsService {
                 : 0.0;
 
         String intersectionName = intersectionMetadataClient
-                .fetchIntersectionName(intersectionCode)
-                .orElse(intersectionCode);
+                .fetchIntersectionName(code)
+                .orElse(code);
 
         return new BenchmarkSummaryResponse(
-                intersectionCode,
+                code,
                 intersectionName,
                 fixedRuns.size(),
                 adaptiveRuns.size(),
@@ -93,7 +95,8 @@ public class AnalyticsServiceImpl implements AnalyticsService {
     @Override
     @Transactional(readOnly = true)
     public String exportRunsAsCsv(String intersectionCode) {
-        List<SimulationRunRecord> runs = repository.findByIntersectionCodeOrderByCreatedAtDesc(intersectionCode);
+        String code = normalizeCode(intersectionCode);
+        List<SimulationRunRecord> runs = repository.findByIntersectionCodeOrderByCreatedAtDesc(code);
         StringBuilder sb = new StringBuilder();
         sb.append("id,intersectionCode,controlMode,scenario,durationSeconds,totalThroughput,avgWaitTimeSeconds,maxWaitTimeSeconds,maxQueueLength,fairnessIndex,efficiencyScore,createdAt\n");
         for (SimulationRunRecord r : runs) {
@@ -119,5 +122,9 @@ public class AnalyticsServiceImpl implements AnalyticsService {
             throw new IllegalArgumentException("Simulation run not found: " + id);
         }
         repository.deleteById(id);
+    }
+
+    private String normalizeCode(String code) {
+        return code.trim().toUpperCase();
     }
 }

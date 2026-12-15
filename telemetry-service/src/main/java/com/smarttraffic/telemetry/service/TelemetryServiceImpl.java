@@ -5,14 +5,18 @@ import com.smarttraffic.telemetry.exception.ResourceNotFoundException;
 import com.smarttraffic.telemetry.model.Direction;
 import com.smarttraffic.telemetry.model.TelemetryReading;
 import com.smarttraffic.telemetry.repository.TelemetryRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
 
 @Service
 public class TelemetryServiceImpl implements TelemetryService {
+    private static final Logger log = LoggerFactory.getLogger(TelemetryServiceImpl.class);
     private final TelemetryRepository repository;
     private final RestTemplate restTemplate;
 
@@ -71,7 +75,16 @@ public class TelemetryServiceImpl implements TelemetryService {
                     "http://intersection-service/api/v1/intersections/{code}/allocate-green",
                     allocation, Map.class, code);
             forwarded = intersectionAllocation != null;
+        } catch (HttpClientErrorException ex) {
+            log.warn("Intersection service rejected allocation for {} with {}: {}",
+                    code, ex.getStatusCode(), ex.getResponseBodyAsString());
+            intersectionAllocation = Map.of(
+                    "status", "CLIENT_ERROR",
+                    "httpStatus", ex.getStatusCode().value(),
+                    "message", "Intersection service rejected request: " + ex.getStatusCode()
+            );
         } catch (RuntimeException ex) {
+            log.error("Intersection service unavailable while allocating phase for {}: {}", code, ex.getMessage(), ex);
             intersectionAllocation = Map.of("status", "LOCAL_FALLBACK", "message", "Intersection service unavailable");
         }
 
