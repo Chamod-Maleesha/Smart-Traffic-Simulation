@@ -352,7 +352,7 @@ export default function App() {
     const benchmarkConfig: SimulationConfig = {
       ...config,
       scenario,
-      simulationSpeed: 10.0,
+      simulationSpeed: 1.0,
       simulationDuration: 0,
     };
 
