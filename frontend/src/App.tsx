@@ -356,10 +356,12 @@ export default function App() {
       simulationDuration: 0,
     };
 
+    const benchmarkSeed = 42;
+
     const fixedEngine = new SimulationEngine({
       ...benchmarkConfig,
       controlMode: 'fixed',
-    });
+    }, benchmarkSeed);
 
     const fixedStep = 0.05;
     const totalSteps = Math.round(testDurationSeconds / fixedStep);
@@ -385,7 +387,7 @@ export default function App() {
     const adaptiveEngine = new SimulationEngine({
       ...benchmarkConfig,
       controlMode: 'adaptive',
-    });
+    }, benchmarkSeed);
 
     for (let i = 0; i < totalSteps; i++) {
       adaptiveEngine.step(fixedStep);

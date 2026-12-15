@@ -34,6 +34,16 @@ const VEHICLE_COLORS = [
     '#e2e8f0', // light gray
 ];
 
+const createSeededRng = (seed: number): () => number => {
+    let state = seed >>> 0;
+    return () => {
+        state = (state + 0x6d2b79f5) | 0;
+        let t = Math.imul(state ^ (state >>> 15), 1 | state);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+};
+
 export class SimulationEngine {
     public config: SimulationConfig;
     public controller: TrafficController;
@@ -52,9 +62,11 @@ export class SimulationEngine {
     };
     private timeSeriesIntervalCounter = 0;
     private recentCompletions: number[] = [];
+    private rng: () => number;
 
-    constructor(config: SimulationConfig) {
+    constructor(config: SimulationConfig, seed?: number) {
         this.config = config;
+        this.rng = seed !== undefined ? createSeededRng(seed) : Math.random;
         this.controller = new TrafficController(config);
         this.directionStates = this.createInitialDirectionStates();
         this.metrics = this.createInitialMetrics();
@@ -230,9 +242,9 @@ export class SimulationEngine {
             this.spawnTimers[dir] += dt;
             if (this.spawnTimers[dir] >= interval) {
                 // Add subtle organic jitter so arrivals aren't rigidly metronomic
-                this.spawnTimers[dir] = -interval * (Math.random() * 0.25 - 0.12);
+                this.spawnTimers[dir] = -interval * (this.rng() * 0.25 - 0.12);
 
-                const lane = Math.random() > 0.5 ? 0 : 1;
+                const lane = this.rng() > 0.5 ? 0 : 1;
                 // Check if spawn entrance in this lane is clear
                 const isSpawnBlocked = this.vehicles.some((v) => {
                     if (v.origin !== dir || v.lane !== lane) return false;
@@ -254,7 +266,7 @@ export class SimulationEngine {
     private pickVehicleType(): VehicleType {
         const { car, bus, motorcycle, van } = this.config.vehicleMix;
         const total = Math.max(1, car + bus + motorcycle + van);
-        const r = Math.random() * total;
+        const r = this.rng() * total;
         if (r < car) return 'car';
         if (r < car + bus) return 'bus';
         if (r < car + bus + motorcycle) return 'motorcycle';
@@ -271,23 +283,23 @@ export class SimulationEngine {
 
         let length = 30;
         let width = 16;
-        let targetSpeed = (82 + Math.random() * 14) * speedScale;
-        let color = VEHICLE_COLORS[Math.floor(Math.random() * VEHICLE_COLORS.length)];
+        let targetSpeed = (82 + this.rng() * 14) * speedScale;
+        let color = VEHICLE_COLORS[Math.floor(this.rng() * VEHICLE_COLORS.length)];
 
         if (type === 'bus') {
             length = 50;
             width = 20;
-            targetSpeed = (64 + Math.random() * 8) * speedScale;
+            targetSpeed = (64 + this.rng() * 8) * speedScale;
             color = '#eab308';
         } else if (type === 'motorcycle') {
             length = 18;
             width = 10;
-            targetSpeed = (96 + Math.random() * 14) * speedScale;
+            targetSpeed = (96 + this.rng() * 14) * speedScale;
             color = '#f97316';
         } else if (type === 'van') {
             length = 38;
             width = 18;
-            targetSpeed = (74 + Math.random() * 10) * speedScale;
+            targetSpeed = (74 + this.rng() * 10) * speedScale;
             color = '#64748b';
         } else if (type === 'emergency') {
             length = 42;
