@@ -4,6 +4,7 @@ import com.smarttraffic.analytics.client.IntersectionMetadataClient;
 import com.smarttraffic.analytics.dto.BenchmarkSummaryResponse;
 import com.smarttraffic.analytics.dto.CreateRunRecordRequest;
 import com.smarttraffic.analytics.dto.RunRecordResponse;
+import com.smarttraffic.analytics.exception.ResourceNotFoundException;
 import com.smarttraffic.analytics.model.SimulationRunRecord;
 import com.smarttraffic.analytics.repository.SimulationRunRepository;
 import org.springframework.stereotype.Service;
@@ -101,9 +102,9 @@ public class AnalyticsServiceImpl implements AnalyticsService {
         sb.append("id,intersectionCode,controlMode,scenario,durationSeconds,totalThroughput,avgWaitTimeSeconds,maxWaitTimeSeconds,maxQueueLength,fairnessIndex,efficiencyScore,createdAt\n");
         for (SimulationRunRecord r : runs) {
             sb.append(r.getId()).append(',')
-              .append(r.getIntersectionCode()).append(',')
+              .append(escapeCsv(r.getIntersectionCode())).append(',')
               .append(r.getControlMode()).append(',')
-              .append(r.getScenario()).append(',')
+              .append(escapeCsv(r.getScenario())).append(',')
               .append(r.getDurationSeconds()).append(',')
               .append(r.getTotalThroughput()).append(',')
               .append(r.getAvgWaitTimeSeconds()).append(',')
@@ -119,12 +120,17 @@ public class AnalyticsServiceImpl implements AnalyticsService {
     @Override
     public void deleteRun(Long id) {
         if (!repository.existsById(id)) {
-            throw new IllegalArgumentException("Simulation run not found: " + id);
+            throw new ResourceNotFoundException("Simulation run not found: " + id);
         }
         repository.deleteById(id);
     }
 
     private String normalizeCode(String code) {
         return code.trim().toUpperCase();
+    }
+
+    private String escapeCsv(String value) {
+        if (value == null) return "\"\"";
+        return "\"" + value.replace("\"", "\"\"") + "\"";
     }
 }
