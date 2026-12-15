@@ -137,15 +137,29 @@ export async function fetchBenchmarkSummary(): Promise<BackendBenchmarkSummary |
     );
 }
 
-export async function requestSignalRecommendation(): Promise<{
+export interface BackendSignalRecommendation {
     intersectionCode: string;
-    controlMode: string;
-    activePhase: string;
-    allocatedGreenSeconds: number;
-} | null> {
-    return safeFetch(`/telemetry/${DEFAULT_INTERSECTION_CODE}/recommend-signal`, {
-        method: 'POST',
-    });
+    northSouthDemand: number;
+    eastWestDemand: number;
+    recommendedPhase: string;
+    intersectionAllocation: {
+        intersectionCode?: string;
+        controlMode?: string;
+        activePhase?: string;
+        allocatedGreenSeconds?: number;
+        status?: string;
+        message?: string;
+    } | null;
+    forwardedToIntersection: boolean;
+}
+
+export async function requestSignalRecommendation(): Promise<BackendSignalRecommendation | null> {
+    return safeFetch<BackendSignalRecommendation>(
+        `/telemetry/${DEFAULT_INTERSECTION_CODE}/recommend-signal`,
+        {
+            method: 'POST',
+        }
+    );
 }
 
 export async function checkGatewayHealth(): Promise<boolean> {
