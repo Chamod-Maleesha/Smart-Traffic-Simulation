@@ -1,4 +1,4 @@
-package intersection.controller;
+package com.smarttraffic.intersection.controller;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
