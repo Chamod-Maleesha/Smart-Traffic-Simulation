@@ -32,7 +32,12 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
 
     // Update Queue Chart
     useEffect(() => {
-        if (activeTab !== 'queues' || !queueChartRef.current) return;
+        if (activeTab !== 'queues') {
+            queueInstance.current?.destroy();
+            queueInstance.current = null;
+            return;
+        }
+        if (!queueChartRef.current) return;
 
         if (!queueInstance.current) {
             queueInstance.current = new Chart(queueChartRef.current, {
@@ -113,7 +118,12 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
 
     // Update Wait Time Chart
     useEffect(() => {
-        if (activeTab !== 'wait_time' || !waitChartRef.current) return;
+        if (activeTab !== 'wait_time') {
+            waitInstance.current?.destroy();
+            waitInstance.current = null;
+            return;
+        }
+        if (!waitChartRef.current) return;
 
         if (!waitInstance.current) {
             waitInstance.current = new Chart(waitChartRef.current, {
@@ -165,7 +175,12 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
 
     // Update Density & Throughput Bar Chart
     useEffect(() => {
-        if (activeTab !== 'density_throughput' || !barChartRef.current) return;
+        if (activeTab !== 'density_throughput') {
+            barInstance.current?.destroy();
+            barInstance.current = null;
+            return;
+        }
+        if (!barChartRef.current) return;
 
         const dirs: Direction[] = ['north', 'south', 'east', 'west'];
         const densities = dirs.map((d) => directionStates[d].estimatedDensity);
@@ -222,7 +237,12 @@ export const AnalyticsCharts: React.FC<AnalyticsChartsProps> = ({
 
     // Update Green Allocation Pie Chart
     useEffect(() => {
-        if (activeTab !== 'green_dist' || !pieChartRef.current) return;
+        if (activeTab !== 'green_dist') {
+            pieInstance.current?.destroy();
+            pieInstance.current = null;
+            return;
+        }
+        if (!pieChartRef.current) return;
 
         const dirs: Direction[] = ['north', 'south', 'east', 'west'];
         const demandScores = dirs.map((d) => Math.max(1, directionStates[d].demandScore));
