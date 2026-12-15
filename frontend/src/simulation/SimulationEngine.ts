@@ -62,6 +62,8 @@ export class SimulationEngine {
     };
     private timeSeriesIntervalCounter = 0;
     private recentCompletions: number[] = [];
+    private completedWaitTimeSum = 0;
+    private completedVehicleCount = 0;
     private rng: () => number;
 
     constructor(config: SimulationConfig, seed?: number) {
@@ -128,6 +130,8 @@ export class SimulationEngine {
         this.simulationClock = 0;
         this.timeSeriesHistory = [];
         this.recentCompletions = [];
+        this.completedWaitTimeSum = 0;
+        this.completedVehicleCount = 0;
         this.timeSeriesIntervalCounter = 0;
         this.spawnTimers = {
             north: 0.4,
@@ -515,6 +519,8 @@ export class SimulationEngine {
                 (vehicle.origin === 'east' && vehicle.x < -60)
             ) {
                 completedIds.add(vehicle.id);
+                this.completedWaitTimeSum += vehicle.waitingTime;
+                this.completedVehicleCount++;
             }
         });
 
@@ -578,11 +584,15 @@ export class SimulationEngine {
     private updateAggregatedMetrics(dt: number) {
         this.metrics.currentActiveVehicles = this.vehicles.length;
 
+        const activeWaitSum = this.vehicles.reduce((sum, v) => sum + v.waitingTime, 0);
+        const totalVehicles = this.completedVehicleCount + this.vehicles.length;
+        this.metrics.averageWaitTime =
+            totalVehicles > 0
+                ? Math.round(((this.completedWaitTimeSum + activeWaitSum) / totalVehicles) * 10) / 10
+                : 0;
+
         if (this.vehicles.length > 0) {
-            const waits = this.vehicles.map((v) => v.waitingTime);
-            const sumWait = waits.reduce((a, b) => a + b, 0);
-            this.metrics.averageWaitTime = Math.round((sumWait / waits.length) * 10) / 10;
-            const peakNow = Math.max(...waits);
+            const peakNow = Math.max(...this.vehicles.map((v) => v.waitingTime));
             if (peakNow > this.metrics.maxWaitTime) {
                 this.metrics.maxWaitTime = Math.round(peakNow * 10) / 10;
             }
