@@ -166,30 +166,54 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
             {benchmarkResult ? (
                 <div className="space-y-4">
                     {/* Summary Verdict Banner */}
-                    <div className="bg-emerald-950/30 border border-emerald-500/40 p-4 rounded-xl flex items-start gap-3">
-                        <CheckCircle className="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" />
+                    {(() => {
+                        const adaptiveWins =
+                            benchmarkResult.improvements.avgWaitTime > 0 &&
+                            benchmarkResult.improvements.totalDelay >= 0;
+                        return (
+                    <div
+                        className={`p-4 rounded-xl flex items-start gap-3 border ${
+                            adaptiveWins
+                                ? 'bg-emerald-950/30 border-emerald-500/40'
+                                : 'bg-amber-950/30 border-amber-500/40'
+                        }`}
+                    >
+                        <CheckCircle
+                            className={`w-5 h-5 mt-0.5 shrink-0 ${
+                                adaptiveWins ? 'text-emerald-400' : 'text-amber-400'
+                            }`}
+                        />
                         <div>
-                            <h4 className="text-sm font-bold text-emerald-300">
-                                Performance Evaluation Verdict: Adaptive Control Outperforms Baseline
+                            <h4
+                                className={`text-sm font-bold ${
+                                    adaptiveWins ? 'text-emerald-300' : 'text-amber-300'
+                                }`}
+                            >
+                                {adaptiveWins
+                                    ? 'Performance Evaluation Verdict: Adaptive Control Outperforms Baseline'
+                                    : 'Performance Evaluation Verdict: Fixed-Time Baseline Outperformed Adaptive Control'}
                             </h4>
                             <p className="text-xs text-slate-300 mt-1 leading-relaxed">
                                 Under the <strong className="text-white capitalize">{benchmarkResult.scenario.replace('_', ' ')}</strong> scenario,
-                                the dynamic adaptive algorithm reduced average waiting time by{' '}
+                                the dynamic adaptive algorithm changed average waiting time by{' '}
                                 <strong className="text-emerald-400 font-mono">
                                     {benchmarkResult.improvements.avgWaitTime}%
                                 </strong>{' '}
-                                and reduced total vehicle delay by{' '}
+                                and total vehicle delay by{' '}
                                 <strong className="text-emerald-400 font-mono">
                                     {benchmarkResult.improvements.totalDelay}%
                                 </strong>
-                                , while increasing throughput by{' '}
+                                , with a throughput change of{' '}
                                 <strong className="text-emerald-400 font-mono">
+                                    {benchmarkResult.improvements.totalThroughput >= 0 ? '+' : ''}
                                     {benchmarkResult.improvements.totalThroughput}%
                                 </strong>
                                 .
                             </p>
                         </div>
                     </div>
+                        );
+                    })()}
 
                     {/* Detailed Metric Comparison Table */}
                     <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950/60">
@@ -285,7 +309,8 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({
                         }`}
                     >
                       <TrendingUp className="w-3 h-3" />
-                      +{benchmarkResult.improvements.totalThroughput}%
+                      {benchmarkResult.improvements.totalThroughput >= 0 ? '+' : ''}
+                      {benchmarkResult.improvements.totalThroughput}%
                     </span>
                                 </td>
                                 <td className="py-2.5 px-4 font-sans text-slate-400">
