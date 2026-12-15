@@ -4,12 +4,14 @@ import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 public record CreateRunRecordRequest(
         @NotBlank(message = "intersectionCode is required")
         String intersectionCode,
 
         @NotBlank(message = "controlMode is required")
+        @Pattern(regexp = "(?i)ADAPTIVE|FIXED", message = "controlMode must be ADAPTIVE or FIXED")
         String controlMode,
 
         @NotBlank(message = "scenario is required")

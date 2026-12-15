@@ -34,11 +34,12 @@ public class IntersectionServiceImpl implements IntersectionService {
 
     @Override
     public IntersectionResponse createIntersection(CreateIntersectionRequest request) {
-        if (repository.existsByCode(request.code())) {
-            throw new DuplicateResourceException("Intersection already exists with code: " + request.code());
+        String code = request.code().trim().toUpperCase();
+        if (repository.existsByCode(code)) {
+            throw new DuplicateResourceException("Intersection already exists with code: " + code);
         }
 
-        Intersection entity = new Intersection(request.code(), request.name(), request.controlMode());
+        Intersection entity = new Intersection(code, request.name(), request.controlMode());
         if (request.minGreenSeconds() != null) {
             entity.setMinGreenSeconds(request.minGreenSeconds());
         }
@@ -124,7 +125,8 @@ public class IntersectionServiceImpl implements IntersectionService {
     }
 
     private Intersection findEntityByCode(String code) {
-        return repository.findByCode(code)
-                .orElseThrow(() -> new ResourceNotFoundException("Intersection not found: " + code));
+        String normalizedCode = code.trim().toUpperCase();
+        return repository.findByCode(normalizedCode)
+                .orElseThrow(() -> new ResourceNotFoundException("Intersection not found: " + normalizedCode));
     }
 }

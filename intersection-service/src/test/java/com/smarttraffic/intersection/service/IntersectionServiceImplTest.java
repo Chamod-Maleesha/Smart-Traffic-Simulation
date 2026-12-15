@@ -1,4 +1,4 @@
-package intersection.service;
+package com.smarttraffic.intersection.service;
 
 import com.smarttraffic.intersection.dto.CreateIntersectionRequest;
 import com.smarttraffic.intersection.dto.IntersectionResponse;
